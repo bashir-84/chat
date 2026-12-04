@@ -242,6 +242,7 @@ function startDiary(memories) {
       const button = element('button');
       button.type = 'button';
       button.setAttribute('aria-current', String(index === current));
+      if (memory.id === '2025-03-23-187787') button.classList.add('special-memory');
       if (wasViewed(memory.id)) {
         button.classList.add('viewed');
         button.setAttribute('aria-label', memory.title + '، دیده‌شده');
