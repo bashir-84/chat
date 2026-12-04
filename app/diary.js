@@ -45,7 +45,7 @@ document.querySelectorAll('dialog').forEach(dialog => {
 async function loadDiary() {
   const status = document.getElementById('load-status');
   try {
-    const response = await fetch(new URL('memories.json', dataRoot));
+    const response = await fetch(new URL('../github-test.txt', document.baseURI), { cache: 'no-cache' });
     if (!response.ok) throw new Error('Memory data could not be loaded');
     const data = await response.json();
     if (data.version !== 1 || !Array.isArray(data.memories)) throw new Error('Invalid memory data');
