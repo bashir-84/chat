@@ -74,8 +74,8 @@ function startDiary(memories) {
   const next = get('next');
   const jump = get('jump');
   const number = new Intl.NumberFormat('fa-IR');
-  const dates = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
-  const fullDates = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+  const dates = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const fullDates = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const times = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
@@ -229,8 +229,8 @@ function startDiary(memories) {
       button.type = 'button';
       button.setAttribute('aria-current', String(index === current));
       const dateNode = element('small', '', date);
-      dateNode.dir = 'ltr';
-      button.append(element('strong', '', memory.title), dateNode);
+      dateNode.dir = 'rtl';
+      button.append(element('span', 'memory-number', number.format(index + 1)), element('strong', '', memory.title), dateNode);
       button.addEventListener('click', () => {
         indexDialog.close();
         selectMemory(index);
