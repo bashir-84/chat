@@ -78,6 +78,19 @@ function startDiary(memories) {
   const fullDates = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const times = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const viewedKey = id => 'chat-diary-viewed:' + id;
+  const viewedInSession = new Set();
+
+  function markViewed(id) {
+    viewedInSession.add(id);
+    try { localStorage.setItem(viewedKey(id), '1'); } catch { /* Continue for this session. */ }
+  }
+
+  function wasViewed(id) {
+    if (viewedInSession.has(id)) return true;
+    try { return localStorage.getItem(viewedKey(id)) === '1'; } catch { return false; }
+  }
+
   let current = 0;
   let currentMessages;
   let highlighted;
@@ -209,6 +222,7 @@ function startDiary(memories) {
       prior = message;
     });
     thread.replaceChildren(groups);
+    markViewed(memory.id);
     conversation.setAttribute('aria-label', 'گفت‌وگو، ' + memory.title);
     conversation.scrollTop = 0;
     get('active-title').textContent = memory.title;
@@ -228,6 +242,10 @@ function startDiary(memories) {
       const button = element('button');
       button.type = 'button';
       button.setAttribute('aria-current', String(index === current));
+      if (wasViewed(memory.id)) {
+        button.classList.add('viewed');
+        button.setAttribute('aria-label', memory.title + '، دیده‌شده');
+      }
       const dateNode = element('small', '', date);
       dateNode.dir = 'rtl';
       button.append(element('span', 'memory-number', number.format(index + 1)), element('strong', '', memory.title), dateNode);
