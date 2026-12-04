@@ -15,7 +15,7 @@
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body { margin: 0; background: #10101a; color: var(--ink); font: 16px/1.5 var(--chat-font) }
+body { margin: 0; background: #10101a; color: var(--ink); font: 14px/1.5 var(--chat-font) }
 button, input { font: inherit }
 button { cursor: pointer; color: inherit; border: 0 }
 button:disabled { opacity: .38; cursor: default }
@@ -40,7 +40,7 @@ svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width:
 .identity { min-width: 0; display: flex; align-items: center; gap: 12px; text-align: right; background: transparent; padding: 3px 4px; border-radius: 12px }
 .identity:hover, .round:hover, .step:not(:disabled):hover, .index-button:hover { background-color: #ffffff14 }
 .identity-text, .index-button span { display: grid; gap: 3px; min-width: 0 }
-.identity-text strong { font-size: 17px }
+.identity-text strong { font-size: 13px }
 .identity-text small { font-size: 12px; color: var(--muted) }
 .portraits { display: flex; direction: ltr; padding-right: 1px }
 .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #211e2c; background-size: cover; background-position: center; font-weight: bold; color: #fff }
@@ -49,16 +49,16 @@ svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width:
 .portraits .avatar + .avatar { margin-left: -10px }
 .round { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #ffffff0b; flex: 0 0 auto }
 .conversation { position: relative; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff35 transparent; direction: ltr }
-.thread { display: flow-root; padding: 14px clamp(14px, 4vw, 36px) 25px; min-height: 100% }
+.thread { display: flow-root; padding: 12px clamp(12px, 3vw, 34px) 20px; min-height: 100% }
 .date-group { display: flow-root; position: relative }
-.date { position: sticky; top: 8px; z-index: 2; display: table; margin: 0 auto 15px; padding: 4px 13px; border-radius: 8px; color: #fff7e7; background: #302d38ed; font: 600 14px/1.45 var(--chat-font); box-shadow: 0 2px 6px #0002 }
+.date { position: sticky; top: 8px; z-index: 2; display: table; margin: 0 auto 15px; padding: 4px 13px; border-radius: 8px; color: #fff7e7; background: #302d38ed; font: 600 12px/1.45 var(--chat-font); box-shadow: 0 2px 6px #0002 }
 .date-group + .date-group { margin-top: 16px }
-.message { position: relative; width: fit-content; max-width: min(91%, 570px); margin: 4px auto 0 0; padding: 7px 11px 6px; border-radius: 13px 15px 15px 5px; background: #222129; box-shadow: 0 1px 3px #100f1640; line-height: 1.55 }
+.message { position: relative; width: fit-content; max-width: min(91%, 570px); margin: 4px auto 0 0; padding: 5px 9px 4px; border-radius: 13px 15px 15px 5px; background: #222129; box-shadow: 0 1px 3px #100f1640; line-height: 1.55 }
 .message.out { margin-right: 0; margin-left: auto; border-radius: 15px 13px 5px 15px; background: linear-gradient(124deg, #6e498c, #633f78) }
 .message.out.rose { background: linear-gradient(124deg, #804b72, #964c68) }
 .message.new-run { margin-top: 11px }
 .thread-body { text-align: right; overflow-wrap: anywhere }
-.message-text { white-space: pre-wrap; font-family: var(--chat-font); font-size: clamp(16px, 2.4vw, 18px); unicode-bidi: isolate }
+.message-text { white-space: pre-wrap; font-family: var(--chat-font); font-size: clamp(14px, 2.4vw, 16px); unicode-bidi: isolate }
 .metadata { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; margin-left: 8px; color: #bfbac9; font: 12px/1.35 'Segoe UI', sans-serif; vertical-align: baseline; direction: ltr }
 .out .metadata { color: #fff1ff }
 .metadata svg { width: 16px; height: 12px; stroke-width: 2 }
@@ -66,11 +66,11 @@ svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width:
 .out .quote { border-color: #efe0ff; background: #ffeaff21 }
 .quote strong { color: #e0ccff; text-align: left; font-size: 12px }
 .out .quote strong { color: #fff4ff }
-.quote-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--chat-font); font-size: 14px; overflow-wrap: anywhere }
+.quote-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--chat-font); font-size: 12px; overflow-wrap: anywhere }
 button.quote:hover { background: #ffffff30 }
 .message.highlight { outline: 2px solid #f7cfff; outline-offset: 2px }
 .reactions { display: flex; padding-top: 4px }
-.reactions span { border-radius: 9px; background: #9c74bf50; padding: 1px 6px; font-size: 14px }
+.reactions span { border-radius: 9px; background: #9c74bf50; padding: 1px 6px; font-size: 12px }
 .jump { position: absolute; z-index: 3; right: 15px; bottom: calc(81px + env(safe-area-inset-bottom)); background: #392940; border: 1px solid #ffffff25; box-shadow: 0 3px 12px #100c2088 }
 .jump:hover { background: #513752 }
 .toolbar {
@@ -79,30 +79,30 @@ button.quote:hover { background: #ffffff30 }
   background: #201d2b; border-top: 1px solid var(--line); z-index: 3;
 }
 .toolbar button { background: transparent; border-radius: 10px; min-height: 51px }
-.step { display: flex; place-content: center; align-items: center; padding: 0 5px; font-size: 14px; gap: 2px; color: #f0defc }
+.step { display: flex; place-content: center; align-items: center; padding: 0 5px; font-size: 12px; gap: 2px; color: #f0defc }
 .index-button { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: right; border-inline: 1px solid var(--line) }
 .index-button svg { color: var(--accent) }
-.index-button strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.index-button strong { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .index-button small { font-size: 11px; color: var(--muted) }
 #counter { display: inline; white-space: nowrap }
 dialog { padding: 0; width: min(92vw, 510px); max-height: 79dvh; background: #232031; color: var(--ink); border: 1px solid #ffffff28; border-radius: 19px; box-shadow: 0 20px 70px #0009; overflow: auto }
 dialog::backdrop { background: #0c0819a8; backdrop-filter: blur(4px) }
 .sheet-header { position: sticky; top: 0; z-index: 1; background: #232031; border-bottom: 1px solid var(--line); padding: 11px 16px; display: flex; justify-content: space-between; align-items: center }
-.sheet-header h2 { font-size: 17px; margin: 0 }
+.sheet-header h2 { font-size: 13px; margin: 0 }
 .search { display: flex; align-items: center; gap: 8px; margin: 13px 16px 5px; background: #ffffff0a; border: 1px solid var(--line); border-radius: 10px; padding: 0 9px; color: var(--accent) }
-.search input { width: 100%; min-width: 0; padding: 9px 2px; background: transparent; border: 0; color: white; font-size: 15px }
+.search input { width: 100%; min-width: 0; padding: 9px 2px; background: transparent; border: 0; color: white; font-size: 13px }
 .index-list { padding: 9px 16px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch }
 .index-list button { width: 100%; min-width: 0; text-align: right; display: grid; align-content: start; gap: 6px; background: #ffffff0a; padding: 10px 8px; border-radius: 9px; overflow-wrap: anywhere }
 .index-list button.viewed { box-shadow: inset 0 0 0 1px #68c989 }
-.index-list button strong { font-size: 14px; line-height: 1.6 }
-.memory-number { color: var(--accent); font-size: 13px; font-weight: bold }
+.index-list button strong { font-size: 12px; line-height: 1.6 }
+.memory-number { color: var(--accent); font-size: 11px; font-weight: bold }
 .index-list .empty { grid-column: 1 / -1 }
 .index-list button:hover, .index-list button[aria-current="true"] { background: #aa7ce633 }
 .index-list button.special-memory { background: linear-gradient(145deg, #713450, #4a293e); box-shadow: inset 0 0 0 1px #ffacd1, 0 0 16px #f27bb65c; }
 .index-list button.special-memory:hover, .index-list button.special-memory[aria-current="true"] { background: linear-gradient(145deg, #89405f, #63334f); }
 .index-list button.special-memory.viewed { box-shadow: inset 0 0 0 1px #68c989, 0 0 16px #f27bb65c; }
 .index-list button.special-memory .memory-number, .index-list button.special-memory small { color: #ffd1e7; }
-.index-list small, .profile-list small, .settings small { color: var(--muted); font-size: 13px }
+.index-list small, .profile-list small, .settings small { color: var(--muted); font-size: 11px }
 .empty { color: var(--muted); margin: 8px 0 }
 .profile-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px }
 .profile-list div { display: grid; justify-items: center; gap: 6px; padding: 12px; background: #ffffff08; border-radius: 12px }
@@ -115,3 +115,12 @@ audio.attachment { width: min(280px, 67vw) }
   .diary { margin-top: 16px; height: calc(100dvh - 32px); border-radius: 21px; border: 1px solid #ffffff20; box-shadow: 0 22px 65px #0007 }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { scroll-behavior: auto !important } }
+
+/* Give the memory grid the full phone width. */
+@media (max-width: 600px) {
+  #index-dialog { width: 100%; max-width: 100%; margin-inline: 0; border-radius: 12px; }
+  #index-dialog .sheet-header { padding-inline: 8px; }
+  #index-dialog .search { margin-inline: 6px; }
+  #index-dialog .index-list { padding-inline: 4px; gap: 4px; }
+  #index-dialog .index-list button { padding: 8px 6px; }
+}
