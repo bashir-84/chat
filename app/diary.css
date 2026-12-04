@@ -1,0 +1,109 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url('assets/Vazirmatn-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --paper: #151724;
+  --ink: #fff8f9;
+  --muted: #c7bfd4;
+  --line: #ffffff19;
+  --accent: #e3c9ff;
+  --chat-font: Vazirmatn, Tahoma, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: #10101a; color: var(--ink); font: 16px/1.5 var(--chat-font) }
+button, input { font: inherit }
+button { cursor: pointer; color: inherit; border: 0 }
+button:disabled { opacity: .38; cursor: default }
+button:focus-visible, input:focus-visible, .conversation:focus-visible { outline: 2px solid #f1d8ff; outline-offset: -3px }
+svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0 }
+.symbols { position: absolute; width: 0; height: 0 }
+.diary {
+  position: relative; isolation: isolate; max-width: 850px; margin: auto;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh; height: 100dvh; overflow: hidden; background: #222133;
+}
+.diary::before {
+  content: ''; position: absolute; z-index: -1; inset: 0;
+  background-image: radial-gradient(ellipse at 18% 9%, #72704d 0%, transparent 52%), radial-gradient(ellipse at 100% 20%, #5b5241 0%, transparent 45%), radial-gradient(ellipse at 79% 81%, #382953 0%, transparent 48%), radial-gradient(ellipse at 6% 94%, #20385c 0%, transparent 57%), linear-gradient(153deg, #34352f 0%, #232332 52%, #152337 100%);
+  background-size: cover; background-position: center;
+}
+.masthead {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+  background: #1b1925; border-bottom: 1px solid var(--line); z-index: 3;
+}
+.identity { min-width: 0; display: flex; align-items: center; gap: 12px; text-align: right; background: transparent; padding: 3px 4px; border-radius: 12px }
+.identity:hover, .round:hover, .step:not(:disabled):hover, .index-button:hover { background-color: #ffffff14 }
+.identity-text, .index-button span { display: grid; gap: 3px; min-width: 0 }
+.identity-text strong { font-size: 17px }
+.identity-text small { font-size: 12px; color: var(--muted) }
+.portraits { display: flex; direction: ltr; padding-right: 1px }
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #211e2c; background-size: cover; background-position: center; font-weight: bold; color: #fff }
+.avatar.bashir { background-color: #414f7a }
+.avatar.rozhin { background-color: #855b75 }
+.portraits .avatar + .avatar { margin-left: -10px }
+.round { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #ffffff0b; flex: 0 0 auto }
+.conversation { position: relative; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff35 transparent; direction: ltr }
+.thread { display: flow-root; padding: 14px clamp(14px, 4vw, 36px) 25px; min-height: 100% }
+.date-group { display: flow-root; position: relative }
+.date { position: sticky; top: 8px; z-index: 2; display: table; margin: 0 auto 15px; padding: 4px 13px; border-radius: 8px; color: #fff7e7; background: #302d38ed; font: 600 14px/1.45 'Segoe UI', sans-serif; box-shadow: 0 2px 6px #0002 }
+.date-group + .date-group { margin-top: 16px }
+.message { position: relative; width: fit-content; max-width: min(91%, 570px); margin: 4px auto 0 0; padding: 7px 11px 6px; border-radius: 13px 15px 15px 5px; background: #222129; box-shadow: 0 1px 3px #100f1640; line-height: 1.55 }
+.message.out { margin-right: 0; margin-left: auto; border-radius: 15px 13px 5px 15px; background: linear-gradient(124deg, #6e498c, #633f78) }
+.message.out.rose { background: linear-gradient(124deg, #804b72, #964c68) }
+.message.new-run { margin-top: 11px }
+.thread-body { text-align: right; overflow-wrap: anywhere }
+.message-text { white-space: pre-wrap; font-family: var(--chat-font); font-size: clamp(16px, 2.4vw, 18px); unicode-bidi: isolate }
+.metadata { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; margin-left: 8px; color: #bfbac9; font: 12px/1.35 'Segoe UI', sans-serif; vertical-align: baseline; direction: ltr }
+.out .metadata { color: #fff1ff }
+.metadata svg { width: 16px; height: 12px; stroke-width: 2 }
+.quote { display: grid; gap: 2px; width: 100%; margin: 0 0 5px; text-align: right; border-left: 3px solid #bfaae7; border-radius: 6px; background: #d3baff15; padding: 5px 8px; overflow: hidden }
+.out .quote { border-color: #efe0ff; background: #ffeaff21 }
+.quote strong { color: #e0ccff; text-align: left; font-size: 12px }
+.out .quote strong { color: #fff4ff }
+.quote-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--chat-font); font-size: 14px; overflow-wrap: anywhere }
+button.quote:hover { background: #ffffff30 }
+.message.highlight { outline: 2px solid #f7cfff; outline-offset: 2px }
+.reactions { display: flex; padding-top: 4px }
+.reactions span { border-radius: 9px; background: #9c74bf50; padding: 1px 6px; font-size: 14px }
+.jump { position: absolute; z-index: 3; right: 15px; bottom: calc(81px + env(safe-area-inset-bottom)); background: #392940; border: 1px solid #ffffff25; box-shadow: 0 3px 12px #100c2088 }
+.jump:hover { background: #513752 }
+.toolbar {
+  display: grid; grid-template-columns: minmax(62px, auto) minmax(0, 1fr) minmax(62px, auto);
+  gap: 5px; padding: 8px 12px max(9px, env(safe-area-inset-bottom));
+  background: #201d2b; border-top: 1px solid var(--line); z-index: 3;
+}
+.toolbar button { background: transparent; border-radius: 10px; min-height: 51px }
+.step { display: flex; place-content: center; align-items: center; padding: 0 5px; font-size: 14px; gap: 2px; color: #f0defc }
+.index-button { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: right; border-inline: 1px solid var(--line) }
+.index-button svg { color: var(--accent) }
+.index-button strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.index-button small { font-size: 11px; color: var(--muted) }
+#counter { display: inline; white-space: nowrap }
+dialog { padding: 0; width: min(92vw, 510px); max-height: 79dvh; background: #232031; color: var(--ink); border: 1px solid #ffffff28; border-radius: 19px; box-shadow: 0 20px 70px #0009; overflow: auto }
+dialog::backdrop { background: #0c0819a8; backdrop-filter: blur(4px) }
+.sheet-header { position: sticky; top: 0; z-index: 1; background: #232031; border-bottom: 1px solid var(--line); padding: 11px 16px; display: flex; justify-content: space-between; align-items: center }
+.sheet-header h2 { font-size: 17px; margin: 0 }
+.search { display: flex; align-items: center; gap: 8px; margin: 13px 16px 5px; background: #ffffff0a; border: 1px solid var(--line); border-radius: 10px; padding: 0 9px; color: var(--accent) }
+.search input { width: 100%; min-width: 0; padding: 9px 2px; background: transparent; border: 0; color: white; font-size: 15px }
+.index-list { padding: 9px 16px 16px }
+.index-list button { width: 100%; text-align: right; display: grid; gap: 4px; background: transparent; padding: 11px; border-radius: 9px }
+.index-list button:hover, .index-list button[aria-current="true"] { background: #aa7ce633 }
+.index-list small, .profile-list small, .settings small { color: var(--muted); font-size: 13px }
+.empty { color: var(--muted); margin: 8px 0 }
+.profile-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px }
+.profile-list div { display: grid; justify-items: center; gap: 6px; padding: 12px; background: #ffffff08; border-radius: 12px }
+.profile-list .avatar { width: 72px; height: 72px; font-size: 27px; margin-bottom: 5px }
+.attachment { display: block; max-width: 100%; margin-block: 4px; border-radius: 8px }
+img.attachment, video.attachment { max-height: min(45vh, 360px); object-fit: contain }
+audio.attachment { width: min(280px, 67vw) }
+.file-link { color: #fff3ff; text-underline-offset: 3px; overflow-wrap: anywhere }
+@media (min-width: 880px) {
+  .diary { margin-top: 16px; height: calc(100dvh - 32px); border-radius: 21px; border: 1px solid #ffffff20; box-shadow: 0 22px 65px #0007 }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { scroll-behavior: auto !important } }

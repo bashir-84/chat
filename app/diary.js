@@ -1,0 +1,266 @@
+'use strict';
+
+const people = { bashir: 'Bashir', rozhin: 'Rozhin' };
+const dataRoot = new URL('../data/', document.baseURI);
+
+function renderMedia(bubble, media) {
+  const parts = typeof media.path === 'string' ? media.path.split('/') : [];
+  if (parts.length < 2 || parts[0] !== 'media' || parts.some(part => !part || part === '.' || part === '..' || part.includes('\\'))) return;
+  const url = new URL(parts.map(encodeURIComponent).join('/'), dataRoot);
+  const label = media.label || parts.at(-1);
+  if (media.type === 'image') {
+    const image = document.createElement('img');
+    image.className = 'attachment';
+    image.src = url;
+    image.alt = label;
+    image.loading = 'lazy';
+    bubble.append(image);
+    return;
+  }
+  if (media.type === 'audio' || media.type === 'video') {
+    const player = document.createElement(media.type);
+    player.className = 'attachment';
+    player.src = url;
+    player.controls = true;
+    player.preload = 'none';
+    player.setAttribute('aria-label', label);
+    if (media.type === 'video') player.playsInline = true;
+    bubble.append(player);
+  }
+  const link = document.createElement('a');
+  link.className = 'attachment file-link';
+  link.href = url;
+  link.download = parts.at(-1);
+  link.textContent = label;
+  bubble.append(link);
+}
+
+const profileButton = document.getElementById('profiles-button');
+profileButton.addEventListener('click', () => document.getElementById('profiles-dialog').showModal());
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+});
+
+async function loadDiary() {
+  const status = document.getElementById('load-status');
+  try {
+    const response = await fetch(new URL('memories.json', dataRoot));
+    if (!response.ok) throw new Error('Memory data could not be loaded');
+    const data = await response.json();
+    if (data.version !== 1 || !Array.isArray(data.memories)) throw new Error('Invalid memory data');
+    if (!data.memories.length) {
+      status.textContent = 'هنوز خاطره‌ای به دفترچه اضافه نشده است.';
+      return;
+    }
+    startDiary(data.memories);
+    document.getElementById('index-button').disabled = false;
+  } catch (error) {
+    console.error(error);
+    status.textContent = location.protocol === 'file:'
+      ? 'برای بارگذاری خاطره‌ها، دفترچه را از طریق یک وب‌سرور باز کنید.'
+      : 'فایل خاطره‌ها باز نشد. ساختار و مسیر فایل داده را بررسی کنید.';
+  }
+}
+
+function startDiary(memories) {
+  const get = id => document.getElementById(id);
+  const thread = get('thread');
+  const conversation = document.querySelector('.conversation');
+  const indexDialog = get('index-dialog');
+  const search = get('search');
+  const indexList = get('index-list');
+  const previous = get('previous');
+  const next = get('next');
+  const jump = get('jump');
+  const number = new Intl.NumberFormat('fa-IR');
+  const dates = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const fullDates = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+  const times = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+  let currentMessages;
+  let highlighted;
+
+  const messagesById = new Map(
+    memories.flatMap((memory, memoryIndex) => memory.messages
+      .filter(message => message.id)
+      .map(message => [message.id, { message, memoryIndex }]))
+  );
+
+  function element(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  }
+
+  function icon(name) {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(namespace, 'svg');
+    const use = document.createElementNS(namespace, 'use');
+    svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', '#' + name);
+    svg.append(use);
+    return svg;
+  }
+
+  function formatDay(day, format = dates) {
+    return format.format(new Date(day + 'T00:00:00Z'));
+  }
+
+  function goToReply(id, memoryIndex) {
+    if (memoryIndex !== current) selectMemory(memoryIndex);
+    const target = get('message-' + id);
+    if (!target) return;
+    highlighted?.classList.remove('highlight');
+    target.classList.add('highlight');
+    highlighted = target;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    setTimeout(() => target.classList.remove('highlight'), 2100);
+  }
+
+  function renderMessage(message, prior, date, index) {
+    const outgoing = message.from === 'bashir';
+    const bubble = element('article', 'message');
+    bubble.tabIndex = -1;
+    if (message.id) bubble.id = 'message-' + message.id;
+    bubble.setAttribute('aria-label', people[message.from]);
+    if (outgoing) bubble.classList.add('out');
+    if (outgoing && (current > 0 || index >= 12)) bubble.classList.add('rose');
+    if (prior?.from !== message.from) bubble.classList.add('new-run');
+
+    const localMessage = message.reply && currentMessages.get(message.reply);
+    const reference = localMessage ? { message: localMessage, memoryIndex: current } : messagesById.get(message.reply);
+    const quote = reference?.message || message.quote;
+    if (quote) {
+      const box = element(reference ? 'button' : 'div', 'quote');
+      if (reference) {
+        box.type = 'button';
+        box.addEventListener('click', () => goToReply(message.reply, reference.memoryIndex));
+      }
+      const excerpt = element('span', 'quote-preview', quote.text);
+      excerpt.dir = 'auto';
+      box.append(element('strong', '', people[quote.from]), excerpt);
+      bubble.append(box);
+    }
+
+    const body = element('div', 'thread-body');
+    const text = element('bdi', 'message-text', message.text);
+    const datetime = date + 'T' + message.time;
+    const displayTime = message.time ? times.format(new Date(datetime + 'Z')) : '';
+    const metadata = element('span', 'metadata');
+    const time = element('time', '', (message.edited ? 'edited ' : '') + displayTime);
+    if (message.time) {
+      time.dateTime = datetime;
+      metadata.append(time);
+    }
+    if (outgoing && message.read === true) {
+      const checked = element('span');
+      checked.setAttribute('aria-label', 'دیده‌شده');
+      checked.append(icon('check'));
+      metadata.append(checked);
+    }
+    if (outgoing && message.read === false) {
+      const check = element('span', '', '✓');
+      check.setAttribute('aria-label', 'ارسال‌شده');
+      metadata.append(check);
+    }
+    for (const media of message.media || []) renderMedia(bubble, media);
+    body.append(text, metadata);
+    bubble.append(body);
+    if (message.reactions?.length) {
+      const reactions = element('div', 'reactions');
+      for (const { emoji, count } of message.reactions) {
+        reactions.append(element('span', '', emoji + (count > 1 ? ' ' + number.format(count) : '')));
+      }
+      bubble.append(reactions);
+    }
+    return bubble;
+  }
+
+  function updateJump() {
+    jump.hidden = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 110;
+  }
+
+  function selectMemory(index) {
+    if (index < 0 || index >= memories.length) return;
+    current = index;
+    const memory = memories[index];
+    currentMessages = new Map(memory.messages.map(message => [message.id, message]));
+    if (location.hash !== '#' + memory.id) history.replaceState(null, '', '#' + memory.id);
+    const groups = document.createDocumentFragment();
+    let date;
+    let section;
+    let prior;
+    memory.messages.forEach((message, position) => {
+      const day = message.date || memory.date;
+      if (day !== date) {
+        date = day;
+        prior = null;
+        section = element('section', 'date-group');
+        const label = element('time', 'date', formatDay(day));
+        label.dateTime = day;
+        section.append(label);
+        groups.append(section);
+      }
+      section.append(renderMessage(message, prior, day, position));
+      prior = message;
+    });
+    thread.replaceChildren(groups);
+    conversation.setAttribute('aria-label', 'گفت‌وگو، ' + memory.title);
+    conversation.scrollTop = 0;
+    get('active-title').textContent = memory.title;
+    get('counter').textContent = number.format(index + 1) + ' از ' + number.format(memories.length);
+    previous.disabled = index === 0;
+    next.disabled = index === memories.length - 1;
+    updateJump();
+  }
+
+  function renderIndex() {
+    const query = search.value.trim().toLocaleLowerCase().replaceAll('ي', 'ی').replaceAll('ك', 'ک');
+    const rows = document.createDocumentFragment();
+    memories.forEach((memory, index) => {
+      const date = formatDay(memory.date, fullDates);
+      const searchable = (memory.title + ' ' + date + ' ' + memory.date).toLocaleLowerCase().replaceAll('ي', 'ی').replaceAll('ك', 'ک');
+      if (!searchable.includes(query)) return;
+      const button = element('button');
+      button.type = 'button';
+      button.setAttribute('aria-current', String(index === current));
+      const dateNode = element('small', '', date);
+      dateNode.dir = 'ltr';
+      button.append(element('strong', '', memory.title), dateNode);
+      button.addEventListener('click', () => {
+        indexDialog.close();
+        selectMemory(index);
+      });
+      rows.append(button);
+    });
+    if (!rows.childElementCount) rows.append(element('p', 'empty', 'خاطره‌ای پیدا نشد.'));
+    indexList.replaceChildren(rows);
+  }
+
+  conversation.addEventListener('scroll', updateJump, { passive: true });
+  window.addEventListener('resize', updateJump);
+  jump.addEventListener('click', () => conversation.scrollTo({
+    top: conversation.scrollHeight, behavior: reducedMotion.matches ? 'instant' : 'smooth',
+  }));
+  previous.addEventListener('click', () => selectMemory(current - 1));
+  next.addEventListener('click', () => selectMemory(current + 1));
+  get('index-button').addEventListener('click', () => {
+    search.value = '';
+    renderIndex();
+    indexDialog.showModal();
+    indexList.querySelector('[aria-current="true"]')?.focus();
+  });
+  search.addEventListener('input', renderIndex);
+
+  function showFromHash() {
+    selectMemory(Math.max(0, memories.findIndex(memory => '#' + memory.id === location.hash)));
+  }
+  window.addEventListener('hashchange', showFromHash);
+  showFromHash();
+}
+
+loadDiary();

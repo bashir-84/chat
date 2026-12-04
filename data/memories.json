@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "memories": [
+    {
+      "id": "demo-birthday",
+      "title": "نمونهٔ ساختگی · شب تولد",
+      "date": "2026-12-04",
+      "messages": [
+        { "id": "demo-01", "from": "rozhin", "time": "21:00", "text": "برای شب تولد چه برنامه‌ای داریم؟" },
+        { "id": "demo-02", "from": "bashir", "time": "21:03", "text": "قرار بود غافلگیرت کنم ✨", "reply": "demo-01", "read": true },
+        { "id": "demo-03", "from": "rozhin", "time": "21:04", "text": "پس بیشتر نمی‌پرسم!", "reactions": [{ "emoji": "❤️", "count": 1 }] }
+      ]
+    },
+    {
+      "id": "demo-morning",
+      "title": "نمونهٔ ساختگی · صبح بعد",
+      "date": "2026-12-05",
+      "messages": [
+        { "id": "demo-04", "from": "rozhin", "time": "09:15", "text": "صبح بخیر! غافلگیری دیشب عالی بود." },
+        { "id": "demo-05", "from": "bashir", "time": "09:16", "text": "دیدی جواب این سؤال رو نگفتم؟", "reply": "demo-01" }
+      ]
+    }
+  ]
+}
