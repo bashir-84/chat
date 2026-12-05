@@ -124,3 +124,9 @@ audio.attachment { width: min(280px, 67vw) }
   #index-dialog .index-list { padding-inline: 4px; gap: 4px; }
   #index-dialog .index-list button { padding: 8px 6px; }
 }
+
+.index-list.search-results { grid-template-columns: 1fr; }
+.search-results .result-count { color: var(--muted); font-size: 12px; margin: 4px 2px; }
+.search-results .search-result { gap: 5px; padding: 12px; }
+.search-results .result-excerpt { white-space: pre-wrap; text-align: right; color: #f5eefa; font-size: 14px; overflow-wrap: anywhere; }
+.search-results .result-sender { color: #e3c9ff; }
