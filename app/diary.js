@@ -138,6 +138,7 @@ function startDiary(memories) {
     const outgoing = message.from === 'bashir';
     const bubble = element('article', 'message');
     bubble.tabIndex = -1;
+    bubble.dataset.position = String(index);
     if (message.id) bubble.id = 'message-' + message.id;
     bubble.setAttribute('aria-label', people[message.from]);
     if (outgoing) bubble.classList.add('out');
@@ -232,13 +233,55 @@ function startDiary(memories) {
     updateJump();
   }
 
+  function normalizeSearch(value) {
+    return String(value || '').toLocaleLowerCase('fa').replaceAll('ي', 'ی').replaceAll('ك', 'ک')
+      .replace(/[\u064b-\u065f\u0670\u200c\u200d\u0640]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function openSearchResult(memoryIndex, position) {
+    indexDialog.close();
+    selectMemory(memoryIndex);
+    if (position === null) return;
+    const target = thread.querySelector('[data-position="' + position + '"]');
+    if (!target) return;
+    highlighted?.classList.remove('highlight');
+    highlighted = target;
+    target.classList.add('highlight');
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    setTimeout(() => target.classList.remove('highlight'), 2100);
+  }
+
   function renderIndex() {
-    const query = search.value.trim().toLocaleLowerCase().replaceAll('ي', 'ی').replaceAll('ك', 'ک');
+    const query = normalizeSearch(search.value);
     const rows = document.createDocumentFragment();
+    indexList.classList.toggle('search-results', Boolean(query));
+    let count = 0;
     memories.forEach((memory, index) => {
       const date = formatDay(memory.date, fullDates);
-      const searchable = (memory.title + ' ' + date + ' ' + memory.date).toLocaleLowerCase().replaceAll('ي', 'ی').replaceAll('ك', 'ک');
-      if (!searchable.includes(query)) return;
+      if (query) {
+        const titleMatches = normalizeSearch(memory.title + ' ' + date + ' ' + memory.date).includes(query);
+        const matches = memory.messages.map((message, position) => ({ message, position }))
+          .filter(({ message }) => normalizeSearch(message.text).includes(query));
+        if (titleMatches && matches.length === 0) {
+          matches.push({ message: null, position: null });
+        }
+        matches.forEach(({ message, position }) => {
+          const button = element('button', 'search-result');
+          button.type = 'button';
+          const meta = element('small', 'result-meta', number.format(index + 1) + ' · ' + date);
+          button.append(element('strong', '', memory.title), meta);
+          if (message) {
+            const excerpt = element('span', 'result-excerpt', message.text);
+            excerpt.dir = 'auto';
+            button.append(element('small', 'result-sender', people[message.from]), excerpt);
+          }
+          button.addEventListener('click', () => openSearchResult(index, position));
+          rows.append(button);
+          count++;
+        });
+        return;
+      }
       const button = element('button');
       button.type = 'button';
       button.setAttribute('aria-current', String(index === current));
@@ -250,13 +293,11 @@ function startDiary(memories) {
       const dateNode = element('small', '', date);
       dateNode.dir = 'rtl';
       button.append(element('span', 'memory-number', number.format(index + 1)), element('strong', '', memory.title), dateNode);
-      button.addEventListener('click', () => {
-        indexDialog.close();
-        selectMemory(index);
-      });
+      button.addEventListener('click', () => openSearchResult(index, null));
       rows.append(button);
     });
-    if (!rows.childElementCount) rows.append(element('p', 'empty', 'خاطره‌ای پیدا نشد.'));
+    if (query && count) rows.prepend(element('p', 'result-count', number.format(count) + ' نتیجه'));
+    if (!rows.childElementCount) rows.append(element('p', 'empty', 'نتیجه‌ای پیدا نشد.'));
     indexList.replaceChildren(rows);
   }
 
