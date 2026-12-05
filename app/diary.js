@@ -91,6 +91,12 @@ function startDiary(memories) {
     try { return localStorage.getItem(viewedKey(id)) === '1'; } catch { return false; }
   }
 
+  const releaseStart = Date.parse('2026-12-05T06:13:21.673Z');
+  const dayMs = 86_400_000;
+  const releaseAt = index => releaseStart + Math.max(0, Math.ceil((index + 1 - 31) / 10)) * dayMs;
+  const isLocked = index => index >= 31 && Date.now() < releaseAt(index);
+  const clockNumber = new Intl.NumberFormat('fa-IR', { minimumIntegerDigits: 2, useGrouping: false });
+
   let current = 0;
   let currentMessages;
   let highlighted;
@@ -123,6 +129,7 @@ function startDiary(memories) {
   }
 
   function goToReply(id, memoryIndex) {
+    if (isLocked(memoryIndex)) return;
     if (memoryIndex !== current) selectMemory(memoryIndex);
     const target = get('message-' + id);
     if (!target) return;
@@ -147,7 +154,7 @@ function startDiary(memories) {
 
     const localMessage = message.reply && currentMessages.get(message.reply);
     const reference = localMessage ? { message: localMessage, memoryIndex: current } : messagesById.get(message.reply);
-    const quote = reference?.message || message.quote;
+    const quote = reference && isLocked(reference.memoryIndex) ? null : reference?.message || message.quote;
     if (quote) {
       const box = element(reference ? 'button' : 'div', 'quote');
       if (reference) {
@@ -199,7 +206,7 @@ function startDiary(memories) {
   }
 
   function selectMemory(index) {
-    if (index < 0 || index >= memories.length) return;
+    if (index < 0 || index >= memories.length || isLocked(index)) return;
     current = index;
     const memory = memories[index];
     currentMessages = new Map(memory.messages.map(message => [message.id, message]));
@@ -229,7 +236,7 @@ function startDiary(memories) {
     get('active-title').textContent = memory.title;
     get('counter').textContent = number.format(index + 1) + ' از ' + number.format(memories.length);
     previous.disabled = index === 0;
-    next.disabled = index === memories.length - 1;
+    next.disabled = index === memories.length - 1 || isLocked(index + 1);
     updateJump();
   }
 
@@ -239,6 +246,7 @@ function startDiary(memories) {
   }
 
   function openSearchResult(memoryIndex, position) {
+    if (isLocked(memoryIndex)) return;
     indexDialog.close();
     selectMemory(memoryIndex);
     if (position === null) return;
@@ -259,6 +267,10 @@ function startDiary(memories) {
     let count = 0;
     memories.forEach((memory, index) => {
       const date = formatDay(memory.date, fullDates);
+      if (isLocked(index)) {
+        if (!query) rows.append(renderLockedCard(memory, index, date));
+        return;
+      }
       if (query) {
         const titleMatches = normalizeSearch(memory.title + ' ' + date + ' ' + memory.date).includes(query);
         const matches = memory.messages.map((message, position) => ({ message, position }))
@@ -299,6 +311,7 @@ function startDiary(memories) {
     if (query && count) rows.prepend(element('p', 'result-count', number.format(count) + ' نتیجه'));
     if (!rows.childElementCount) rows.append(element('p', 'empty', 'نتیجه‌ای پیدا نشد.'));
     indexList.replaceChildren(rows);
+    updateCountdowns();
   }
 
   conversation.addEventListener('scroll', updateJump, { passive: true });
@@ -316,9 +329,45 @@ function startDiary(memories) {
   });
   search.addEventListener('input', renderIndex);
 
-  function showFromHash() {
-    selectMemory(Math.max(0, memories.findIndex(memory => '#' + memory.id === location.hash)));
+  function renderLockedCard(memory, index, date) {
+    const card = element('div', 'locked-card');
+    card.setAttribute('role', 'group');
+    card.setAttribute('aria-label', 'خاطرهٔ ' + number.format(index + 1) + '، قفل‌شده');
+    const preview = element('div', 'locked-preview');
+    preview.setAttribute('aria-hidden', 'true');
+    preview.append(element('span', 'memory-number', number.format(index + 1)), element('strong', '', memory.title), element('small', '', date));
+    const status = element('div', 'locked-status');
+    status.append(icon('lock'), element('span', 'unlock-label'), element('span', 'unlock-clock'));
+    card.dataset.releaseAt = String(releaseAt(index));
+    card.append(preview, status);
+    return card;
   }
+
+  function updateCountdowns() {
+    for (const card of indexList.querySelectorAll('[data-release-at]')) {
+      const seconds = Math.max(0, Math.ceil((Number(card.dataset.releaseAt) - Date.now()) / 1000));
+      const hours = Math.floor(seconds / 3600);
+      const label = hours ? 'تا ' + number.format(Math.ceil(seconds / 3600)) + ' ساعت دیگر' : 'کمتر از یک ساعت';
+      card.querySelector('.unlock-label').textContent = label;
+      card.querySelector('.unlock-clock').textContent = [hours, Math.floor(seconds / 60) % 60, seconds % 60].map(value => clockNumber.format(value)).join(':');
+    }
+  }
+
+  function showFromHash() {
+    const index = Math.max(0, memories.findIndex(memory => '#' + memory.id === location.hash));
+    selectMemory(isLocked(index) ? current : index);
+  }
+  let openCount = memories.filter((_, index) => !isLocked(index)).length;
+  setInterval(() => {
+    const count = memories.filter((_, index) => !isLocked(index)).length;
+    if (count !== openCount) {
+      openCount = count;
+      next.disabled = current === memories.length - 1 || isLocked(current + 1);
+      if (indexDialog.open) renderIndex();
+    } else if (indexDialog.open) {
+      updateCountdowns();
+    }
+  }, 1000);
   window.addEventListener('hashchange', showFromHash);
   showFromHash();
 }
